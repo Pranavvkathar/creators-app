@@ -1,20 +1,36 @@
 @import "tailwindcss";
 
-/* Provisional tokens: replace with exact values from the Figma exports. */
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Design tokens, matched to the Figma design. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-ink: #1b1a20;
+  --color-heading: #2f2d38;
+  --color-body: #5f5d68;
+  --color-muted: #8a8994;
+  --color-line: #e3e2e6;
+  --color-field: #f7f7f5;
+  --color-chip: #f1f0ec;
+  --color-disabled: #e6e6e8;
+  --color-disabled-text: #a9a8b0;
+  --color-error: #dc2626;
+  --color-brand: #592eff;
+  --color-placeholder: #d9d9d9;
+
+  --shadow-card: 0 8px 32px rgb(16 16 24 / 0.08);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #fff;
+  color: var(--color-heading);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+input:focus-visible {
+  outline: none;
 }
