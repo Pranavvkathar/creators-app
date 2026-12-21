@@ -1,17 +1,22 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { UserIcon } from "@/components/ui/Icons";
+import { PostsIcon, ShareLinkIcon, WalletIcon } from "@/components/ui/Icons";
 import { useAuthFlow } from "../AuthFlowContext";
+import { SitePreview } from "./SitePreview";
 
 const COLORS = [
   { name: "Purple", value: "#592eff" },
   { name: "Charcoal", value: "#1b1a20" },
   { name: "Orange", value: "#f25c05" },
   { name: "Red", value: "#e5363d" },
+];
+const PERKS = [
+  { icon: PostsIcon, text: "Post exclusive content for your subscribers" },
+  { icon: WalletIcon, text: "Sell memberships & one-off unlocks" },
+  { icon: ShareLinkIcon, text: "Replace every other bio link with this one" },
 ];
 const FONTS = [
   { name: "Geist", css: "var(--font-geist-sans)" },
@@ -38,55 +43,13 @@ export function WebsitePreview() {
         </p>
       </header>
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div
-          className="overflow-hidden rounded-xl border border-line"
-          style={{ fontFamily: font.css }}
-          aria-label="Website preview"
-        >
-          <div className="flex items-center gap-2 border-b border-line bg-field px-3 py-2">
-            <span className="flex gap-1">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="size-2 rounded-full bg-line" />
-              ))}
-            </span>
-            <span className="rounded bg-white px-2 py-0.5 text-[10px] text-muted">
-              creators.app/{handle}
-            </span>
-          </div>
-          <div className="grid gap-4 p-4 sm:grid-cols-[180px_1fr]">
-            <div className="flex flex-col items-center gap-2 rounded-lg border border-line p-4 text-center">
-              <div className="relative size-16 overflow-hidden rounded-full bg-placeholder">
-                {profile.photo ? (
-                  <Image src={profile.photo} alt="" fill unoptimized className="object-cover" />
-                ) : (
-                  <UserIcon className="m-auto mt-4 text-body" width={30} height={30} />
-                )}
-              </div>
-              <p className="text-sm font-semibold text-heading">{name}</p>
-              <p className="text-[11px] text-muted">Wellness creator · Yoga & mindful living</p>
-              <span
-                className="w-full rounded-md py-1.5 text-[11px] text-white"
-                style={{ background: color.value }}
-              >
-                Book a Session
-              </span>
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="aspect-[2] rounded-lg bg-placeholder" />
-              <div className="grid grid-cols-3 gap-2">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="aspect-square rounded bg-placeholder" />
-                ))}
-              </div>
-              <span
-                className="w-fit rounded-md px-3 py-1.5 text-[11px] text-white"
-                style={{ background: color.value }}
-              >
-                Subscribe
-              </span>
-            </div>
-          </div>
-        </div>
+        <SitePreview
+          name={name}
+          handle={handle}
+          photo={profile.photo}
+          accent={color.value}
+          font={font.css}
+        />
         <aside className="flex flex-col gap-4">
           <div className="rounded-xl border border-line p-5">
             <h2 className="text-sm font-semibold text-heading">Make it yours</h2>
@@ -139,10 +102,13 @@ export function WebsitePreview() {
               ))}
             </fieldset>
           </div>
-          <ul className="flex flex-col gap-2 rounded-xl border border-line p-5 text-xs text-body">
-            <li>Post exclusive content for your subscribers</li>
-            <li>Sell memberships & one-off unlocks</li>
-            <li>Replace every other bio link with this one</li>
+          <ul className="flex flex-col gap-3 rounded-xl border border-line p-5 text-xs text-body">
+            {PERKS.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-2.5">
+                <Icon width={14} height={14} className="shrink-0 text-heading" />
+                {text}
+              </li>
+            ))}
           </ul>
         </aside>
       </div>
@@ -150,7 +116,7 @@ export function WebsitePreview() {
         <Button variant="brand" fullWidth={false} onClick={() => router.push("/bookings")}>
           Complete Building the Website
         </Button>
-        <Button variant="secondary" fullWidth={false} onClick={() => router.push("/bookings")}>
+        <Button variant="secondary" fullWidth={false} onClick={() => router.push("/dashboard")}>
           Skip to Dashboard
         </Button>
       </div>

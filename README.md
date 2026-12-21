@@ -46,3 +46,16 @@ There is no backend; sign-in is simulated in the browser.
 | No photo / too large / type | Continue without a photo, or pick a file over 5 MB or not PNG/JPG |
 | Username taken              | Use `aanya`, `maya`, `admin` or `creator`                         |
 | Upload failed               | Go offline in dev tools, then press Save Photo                    |
+
+## Try the bookings flow
+
+There is no backend, so bookings use seed data with "today" set to Monday 5 October 2026.
+
+| Page                     | What to try                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `/bookings`              | Brands / Fans tabs, accept or decline (with Undo), View details, Schedule a brand call, ··· menu (cancel one or all) |
+| `/bookings?call=soon`    | Next call inside the 10-minute join window                                                                           |
+| `/bookings?call=live`    | Next call has started                                                                                                |
+| `/dashboard?call=soon`   | Call notification on any other page; `?call=live` for the started state                                              |
+| `/bookings/past`         | Call history, filter by status                                                                                       |
+| `/bookings/availability` | Edit hours, Copy to other days, add unavailable days, Save, leave with changes                                       |

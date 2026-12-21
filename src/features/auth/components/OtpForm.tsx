@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
+import { BackIcon } from "@/components/ui/Icons";
 import { FieldError } from "@/components/ui/FieldError";
 import { useAuthFlow } from "../AuthFlowContext";
 import { formatPhone, isCorrectOtp, OTP_LENGTH } from "../rules";
@@ -68,9 +69,9 @@ export function OtpForm() {
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className="-ml-1 w-fit p-1 text-lg text-heading"
+          className="-ml-1 w-fit p-1 text-heading"
         >
-          ←
+          <BackIcon width={18} height={18} />
         </button>
         <AuthHeading
           title="Enter verification code"
