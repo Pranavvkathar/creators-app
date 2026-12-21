@@ -18,42 +18,8 @@ export const RULE_OPTIONS = {
   bookUpTo: ["7 days ahead", "14 days ahead", "30 days ahead", "60 days ahead"],
 };
 
-const h = (hours: number, minutes = 0) => hours * 60 + minutes;
-
-export const DEFAULT_WEEK: Week = [
-  {
-    name: "Monday",
-    enabled: true,
-    ranges: [
-      { start: h(10), end: h(13) },
-      { start: h(15), end: h(18) },
-    ],
-  },
-  {
-    name: "Tuesday",
-    enabled: true,
-    ranges: [
-      { start: h(10), end: h(13) },
-      { start: h(14), end: h(18) },
-    ],
-  },
-  { name: "Wednesday", enabled: true, ranges: [{ start: h(10), end: h(18) }] },
-  {
-    name: "Thursday",
-    enabled: true,
-    ranges: [
-      { start: h(11), end: h(13) },
-      { start: h(14), end: h(18) },
-    ],
-  },
-  { name: "Friday", enabled: true, ranges: [{ start: h(11), end: h(16) }] },
-  { name: "Saturday", enabled: true, ranges: [{ start: h(11), end: h(14) }] },
-  { name: "Sunday", enabled: false, ranges: [] },
-];
-
-export const DEFAULT_UNAVAILABLE: UnavailableDays[] = [
-  { id: "travel", from: new Date(2026, 9, 15), to: new Date(2026, 9, 18), note: "Travelling" },
-];
+/** Minutes from midnight: h(10, 30) is 10:30 AM. */
+export const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
 /** Every half hour from 6:00 AM to 11:30 PM. */
 export const TIME_OPTIONS = Array.from({ length: 36 }, (_, i) => h(6) + i * 30);

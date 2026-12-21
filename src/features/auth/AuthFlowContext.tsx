@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { usePersistedState } from "@/lib/persisted";
 
 export interface Profile {
   firstName: string;
@@ -9,30 +10,36 @@ export interface Profile {
   photo: string | null;
 }
 
-interface AuthFlow {
-  email: string;
-  phone: string;
-  profile: Profile;
+type Details = { email: string; phone: string; profile: Profile };
+
+interface AuthFlow extends Details {
   setEmail: (email: string) => void;
   setPhone: (phone: string) => void;
   setProfile: (profile: Profile) => void;
 }
 
+const EMPTY: Details = {
+  email: "",
+  phone: "",
+  profile: { firstName: "", lastName: "", username: "", photo: null },
+};
+
 const AuthFlowContext = createContext<AuthFlow | null>(null);
 
-/** Keeps what the creator typed while they move between the sign-in steps. */
+/**
+ * Keeps what the creator typed while they move between the sign-in steps. It is stored in
+ * localStorage, so a reload mid-sign-up doesn't send them back to the start.
+ */
 export function AuthFlowProvider({ children }: { children: ReactNode }) {
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [profile, setProfile] = useState<Profile>({
-    firstName: "",
-    lastName: "",
-    username: "",
-    photo: null,
-  });
+  const [details, setDetails] = usePersistedState("auth", EMPTY);
   const value = useMemo(
-    () => ({ email, phone, profile, setEmail, setPhone, setProfile }),
-    [email, phone, profile],
+    () => ({
+      ...details,
+      setEmail: (email: string) => setDetails((d) => ({ ...d, email })),
+      setPhone: (phone: string) => setDetails((d) => ({ ...d, phone })),
+      setProfile: (profile: Profile) => setDetails((d) => ({ ...d, profile })),
+    }),
+    [details, setDetails],
   );
   return <AuthFlowContext value={value}>{children}</AuthFlowContext>;
 }

@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ShieldIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
-import { DECLINE_REASONS, firstName, rupees, shortDate, type CallRequest } from "../data";
+import { DECLINE_REASONS, firstName, rupees, shortDate, type CallRequest } from "../model";
 
 export type Decline = { reason: string; message: string; sendLink: boolean };
 const MAX_MESSAGE = 300;

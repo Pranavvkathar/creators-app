@@ -1,13 +1,13 @@
 import { CalendarIcon, ClockIcon, RupeeIcon } from "@/components/ui/Icons";
+import { EARNED } from "@/mocks/bookings";
 import {
-  EARNED,
   relativeDay,
   rupees,
   startTime,
   thisWeek,
   type CallRequest,
   type UpcomingCall,
-} from "../data";
+} from "../model";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

@@ -36,7 +36,7 @@ describe("ProfileForm (3f)", () => {
     renderWithFlow(<ProfileForm />);
     await fillNames("aanya.k");
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText("Please add a profile picture to continue.")).toBeInTheDocument();
+    expect(screen.getByText("A profile photo is required")).toBeInTheDocument();
   });
 
   it("shows the taken username error with suggestions", async () => {

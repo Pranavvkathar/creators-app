@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { formatTime, sameHours, type Day, type Week } from "../schedule";
 
+/** "Mon, Wed, Thu and Fri" */
+const listDays = (days: string[]) =>
+  days.length === 1 ? days[0] : `${days.slice(0, -1).join(", ")} and ${days[days.length - 1]}`;
+
 /** C26 / C26b: copy one day's hours to other days. Days that already match can't be picked. */
 export function CopyHoursPopover({
   week,
@@ -21,6 +25,7 @@ export function CopyHoursPopover({
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (name: string) =>
     setPicked((p) => (p.includes(name) ? p.filter((n) => n !== name) : [...p, name]));
+  const matching = others.filter((d) => sameHours(d, from)).map((d) => d.name.slice(0, 3));
   const summary = from.ranges
     .map((r) => `${formatTime(r.start)} – ${formatTime(r.end)}`)
     .join(", ");
@@ -50,11 +55,20 @@ export function CopyHoursPopover({
                 />
                 <span className="flex-1">{day.name}</span>
                 {matches && <span className="text-[11px]">Same hours</span>}
+                {!matches && !day.enabled && (
+                  <span className="text-[11px] text-muted">Turns it on</span>
+                )}
               </label>
             </li>
           );
         })}
       </ul>
+      {matching.length > 0 && (
+        <p className="mt-2 rounded-md bg-field px-2 py-1.5 text-[11px] text-body">
+          {listDays(matching)} already {matching.length === 1 ? "has" : "have"} these hours —
+          nothing to copy there.
+        </p>
+      )}
       <p className="mt-2 text-[11px] text-muted">Replaces the hours on the days you pick.</p>
       <div className="mt-3 flex justify-end gap-2">
         <Button variant="outline" size="sm" fullWidth={false} onClick={onClose}>

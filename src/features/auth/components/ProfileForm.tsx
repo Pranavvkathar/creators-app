@@ -13,7 +13,7 @@ import { AuthCard } from "./AuthCard";
 import { CropPhotoDialog } from "./CropPhotoDialog";
 
 const PHOTO_ERRORS = {
-  missing: "Please add a profile picture to continue.",
+  missing: "A profile photo is required",
   type: "This file type isn't supported. Please use a PNG or JPG under 5MB.",
   size: "This file is too large. Please use a PNG or JPG under 5MB.",
 };

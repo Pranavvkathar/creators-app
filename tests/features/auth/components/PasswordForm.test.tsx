@@ -13,7 +13,9 @@ describe("PasswordForm", () => {
     expect(await screen.findByText("aanya@example.com")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Password"), "short");
     await userEvent.click(screen.getByRole("button", { name: "Log In" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/Incorrect password/);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Incorrect password. Try again or reset it.",
+    );
   });
 
   it("3b: links to forgot password and toggles visibility", async () => {
@@ -31,11 +33,14 @@ describe("PasswordForm", () => {
   it("3c: rejects a weak password, then creates the account", async () => {
     renderWithFlow(<PasswordForm mode="create" />, { email: "new@example.com" });
     const input = await screen.findByLabelText("Create a password");
-    await userEvent.type(input, "weak");
+    await userEvent.type(input, "weak1234");
     await userEvent.click(screen.getByRole("button", { name: "Create Account" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/at least 8 characters/);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Password must be 8+ characters and include a letter, a number, and a symbol.",
+    );
+    expect(screen.getByRole("button", { name: "Create Account" })).toBeDisabled();
     await userEvent.clear(input);
-    await userEvent.type(input, "creator123");
+    await userEvent.type(input, "creator@123");
     await userEvent.click(screen.getByRole("button", { name: "Create Account" }));
     expect(router.push).toHaveBeenCalledWith("/signup/profile");
   });

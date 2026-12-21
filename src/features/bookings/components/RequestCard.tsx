@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { CalendarIcon, ChevronRightIcon, ClockIcon } from "@/components/ui/Icons";
-import { rupees, shortDate, type CallRequest } from "../data";
+import { rupees, shortDate, type CallRequest } from "../model";
 import { Avatar, KindIcon, RespondBadge } from "./CallMeta";
 
 export function RequestCard({

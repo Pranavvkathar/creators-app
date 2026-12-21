@@ -1,24 +1,35 @@
 import { Button } from "@/components/ui/Button";
 import { ChevronRightIcon, SparkleIcon } from "@/components/ui/Icons";
 import type { CallPhase } from "@/features/calls/useCallPhase";
-import { NEXT_CALL, firstName } from "../data";
+import { firstName, startTime, type UpcomingCall } from "../model";
 
-const COPY: Record<CallPhase, { tag: string; when: string; help: string }> = {
-  later: { tag: "Next call", when: "in 2h 15m", help: "You can join 10 minutes before the call." },
-  soon: {
-    tag: "Next call",
-    when: "in 8 min",
-    help: `Check your camera and mic in the lobby before ${firstName(NEXT_CALL.name)} joins.`,
-  },
-  live: {
-    tag: "Live now",
-    when: "Started 2 min ago",
-    help: `${firstName(NEXT_CALL.name)} is waiting for you.`,
-  },
-};
+const copyFor = (phase: CallPhase, name: string) =>
+  ({
+    later: {
+      tag: "Next call",
+      when: "in 2h 15m",
+      help: "You can join 10 minutes before the call.",
+    },
+    soon: {
+      tag: "Next call",
+      when: "in 8 min",
+      help: `Check your camera and mic in the lobby before ${name} joins.`,
+    },
+    live: { tag: "Live now", when: "Started 2 min ago", help: `${name} is waiting for you.` },
+  })[phase];
 
-export function NextCallCard({ phase, onJoin }: { phase: CallPhase; onJoin: () => void }) {
-  const copy = COPY[phase];
+/** The lobby card for today's call; without one, just the AI agent card. */
+export function NextCallCard({
+  call,
+  phase,
+  onJoin,
+}: {
+  call: UpcomingCall | null;
+  phase: CallPhase;
+  onJoin: () => void;
+}) {
+  if (!call) return <AgentCard />;
+  const copy = copyFor(phase, firstName(call.name));
   return (
     <div className="space-y-3">
       <section aria-label="Next call" className="rounded-xl bg-ink p-4 text-white">
@@ -32,12 +43,12 @@ export function NextCallCard({ phase, onJoin }: { phase: CallPhase; onJoin: () =
         </div>
         <div className="mt-3 flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-full bg-white/10 text-xs font-semibold">
-            {NEXT_CALL.name[0]}
+            {call.name[0]}
           </span>
           <div>
-            <p className="text-sm font-semibold">{NEXT_CALL.name}</p>
+            <p className="text-sm font-semibold">{call.name}</p>
             <p className="text-[11px] text-white/60">
-              Today · 4:00 PM · {NEXT_CALL.kind} · {NEXT_CALL.duration}
+              Today · {startTime(call.time)} · {call.kind} · {call.duration}
             </p>
           </div>
         </div>
@@ -67,15 +78,21 @@ export function NextCallCard({ phase, onJoin }: { phase: CallPhase; onJoin: () =
         <p className="mt-2 text-[11px] text-white/50">{copy.help}</p>
       </section>
 
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-xs">
-        <SparkleIcon width={14} height={14} className="shrink-0 text-heading" />
-        <p className="flex-1 font-medium text-heading">
-          Your AI agent spoke with 2 brands — Zomato and Lenskart
-        </p>
-        <button type="button" className="flex shrink-0 items-center font-medium text-heading">
-          View all <ChevronRightIcon width={12} height={12} />
-        </button>
-      </div>
+      <AgentCard />
+    </div>
+  );
+}
+
+function AgentCard() {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-xs">
+      <SparkleIcon width={14} height={14} className="shrink-0 text-heading" />
+      <p className="flex-1 font-medium text-heading">
+        Your AI agent spoke with 2 brands — Zomato and Lenskart
+      </p>
+      <button type="button" className="flex shrink-0 items-center font-medium text-heading">
+        View all <ChevronRightIcon width={12} height={12} />
+      </button>
     </div>
   );
 }

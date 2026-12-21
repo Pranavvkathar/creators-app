@@ -76,13 +76,14 @@ export function TimePicker({
                   }`}
                 >
                   {formatTime(t)}
+                  {blocked && <span className="text-[10px]">In use</span>}
                   {isSelected && <CheckIcon width={12} height={12} />}
                 </button>
               );
             })}
           </div>
           <p className="border-t border-line px-2 pt-1.5 pb-1 text-[10px] text-muted">
-            Times that overlap your other hours are greyed out.
+            Times already in your hours are greyed out.
           </p>
         </Popover>
       )}

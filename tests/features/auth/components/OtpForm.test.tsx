@@ -31,7 +31,7 @@ describe("OtpForm (3e)", () => {
     renderWithFlow(<OtpForm />, { phone: "9876543210" });
     await enter("000000");
     await userEvent.click(screen.getByRole("button", { name: "Verify" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/Incorrect code/);
+    expect(screen.getByRole("alert")).toHaveTextContent("That code didn't match. Try again.");
     expect(router.push).not.toHaveBeenCalled();
   });
 });

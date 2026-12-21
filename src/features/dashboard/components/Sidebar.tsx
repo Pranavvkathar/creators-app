@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ComponentType, SVGProps } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, type ComponentType, type SVGProps } from "react";
 import {
   BoltIcon,
   BookIcon,
@@ -16,7 +16,8 @@ import {
   PostsIcon,
   WalletIcon,
 } from "@/components/ui/Icons";
-import { CREATOR } from "@/features/bookings/data";
+import { resetDemo } from "@/lib/persisted";
+import { CREATOR } from "@/mocks/bookings";
 
 type Item = {
   label: string;
@@ -123,7 +124,39 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="mt-3 flex items-center gap-2 rounded-lg border border-line bg-white px-2 py-2">
+      <AccountMenu />
+    </aside>
+  );
+}
+
+/** The account card. Its menu can wipe the demo's saved data to start over. */
+function AccountMenu() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative mt-3">
+      {open && (
+        <div className="absolute inset-x-0 bottom-full mb-1 rounded-lg border border-line bg-white p-1 shadow-card">
+          <button
+            type="button"
+            onClick={() => {
+              resetDemo();
+              router.push("/");
+            }}
+            className="w-full rounded-md px-2 py-1.5 text-left text-[13px] text-heading hover:bg-field"
+          >
+            Reset demo data
+            <span className="block text-[11px] text-muted">Clears what this browser saved</span>
+          </button>
+        </div>
+      )}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label="Account menu"
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center gap-2 rounded-lg border border-line bg-white px-2 py-2 text-left"
+      >
         <span className="grid size-7 place-items-center rounded-full bg-ink text-[10px] font-semibold text-white">
           KD
         </span>
@@ -132,7 +165,7 @@ export function Sidebar() {
           <span className="block truncate text-[11px] text-muted">karina@creators.app</span>
         </span>
         <ChevronDownIcon width={14} height={14} className="text-muted" />
-      </div>
-    </aside>
+      </button>
+    </div>
   );
 }

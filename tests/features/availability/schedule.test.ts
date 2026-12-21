@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_WEEK,
   copyHours,
   formatSpan,
   formatTime,
@@ -8,6 +7,7 @@ import {
   rangeError,
   sameHours,
 } from "@/features/availability/schedule";
+import { DEFAULT_WEEK } from "@/mocks/availability";
 
 describe("schedule helpers", () => {
   it("formats minutes as a 12-hour time", () => {

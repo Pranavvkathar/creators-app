@@ -3,7 +3,8 @@
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { TODAY, shortDate, type UpcomingCall } from "../data";
+import { TODAY } from "@/mocks/bookings";
+import { shortDate, type UpcomingCall } from "../model";
 
 const SLOTS = ["10:00 – 10:30 AM", "11:30 AM – 12:00 PM", "3:00 – 3:30 PM", "5:00 – 5:30 PM"];
 const DAYS = Array.from({ length: 7 }, (_, i) => new Date(2026, 9, TODAY.getDate() + i + 1));

@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalIcon, GlobeIcon } from "@/components/ui/Icons";
-import { CREATOR } from "../data";
+import { CREATOR } from "@/mocks/bookings";
 
 /** C36 right column: the shareable booking link. */
 export function BookingLinkCard({ onCopied }: { onCopied: () => void }) {
@@ -9,8 +9,8 @@ export function BookingLinkCard({ onCopied }: { onCopied: () => void }) {
     <section aria-label="Your booking link" className="rounded-xl border border-line bg-white p-4">
       <h2 className="text-[13px] font-semibold text-heading">Your booking link</h2>
       <p className="mt-1 text-[11px] text-muted">
-        One link for everyone — fans, brands, emails, media kit. They pick a time from your open
-        hours and you approve every booking.
+        One link for everyone — bio, stories, emails, media kit. Fans and brands book from the same
+        hours and tell us who they are when booking.
       </p>
       <div className="mt-3 flex items-center gap-2 rounded-lg border border-line bg-field py-1 pr-1 pl-2.5">
         <GlobeIcon width={13} height={13} className="text-muted" />

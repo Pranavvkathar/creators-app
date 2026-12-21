@@ -3,7 +3,7 @@
 import { useEffect, useId } from "react";
 import { Button } from "@/components/ui/Button";
 import { CalendarIcon, CloseIcon, RupeeIcon, VideoIcon, VoiceIcon } from "@/components/ui/Icons";
-import { firstName, rupees, shortDate, type CallRequest } from "../data";
+import { firstName, rupees, shortDate, type CallRequest } from "../model";
 import { RespondBadge } from "./CallMeta";
 
 /** C23: the side panel opened by "View details" on a request. */

@@ -14,10 +14,11 @@ import {
 } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { Toast, type ToastMessage } from "@/components/ui/Toast";
-import { CREATOR, UPCOMING } from "@/features/bookings/data";
+import { useBookings } from "@/features/bookings/store";
+import { usePersistedState } from "@/lib/persisted";
+import { DEFAULT_UNAVAILABLE, DEFAULT_WEEK } from "@/mocks/availability";
+import { CREATOR } from "@/mocks/bookings";
 import {
-  DEFAULT_UNAVAILABLE,
-  DEFAULT_WEEK,
   RECOMMENDED_RULES,
   RULE_OPTIONS,
   formatSpan,
@@ -36,6 +37,13 @@ type Tab = "availability" | "pricing";
 type Leaving = { kind: "page"; href: string } | { kind: "tab" };
 
 const SAVE_DELAY = 900;
+const INITIAL: Saved = {
+  week: DEFAULT_WEEK,
+  unavailable: DEFAULT_UNAVAILABLE,
+  rules: RECOMMENDED_RULES,
+};
+const PRICES = { video: 1500, voice: 800 };
+const TIME_ZONES = ["Asia/Kolkata (IST)", "Asia/Dubai (GST)", "Europe/London (GMT)"];
 
 function Card({ title, help, children }: { title: string; help?: string; children: ReactNode }) {
   return (
@@ -81,14 +89,20 @@ function RuleSelect({
 /** C5 and its states (C25–C42): weekly hours, unavailable days and booking rules. */
 export function AvailabilityPage() {
   const router = useRouter();
-  const [saved, setSaved] = useState<Saved>({
-    week: DEFAULT_WEEK,
-    unavailable: DEFAULT_UNAVAILABLE,
-    rules: RECOMMENDED_RULES,
-  });
-  const [week, setWeek] = useState(saved.week);
-  const [unavailable, setUnavailable] = useState(saved.unavailable);
-  const [rules, setRules] = useState(saved.rules);
+  const [bookings, setBookings] = useBookings();
+  // What was last saved lives in localStorage; edits stay in a draft until Save.
+  const [saved, setSaved] = usePersistedState("availability", INITIAL);
+  const [timeZone, setTimeZone] = usePersistedState("time-zone", TIME_ZONES[0]);
+  const [draft, setDraft] = useState<Partial<Saved>>({});
+  const week = draft.week ?? saved.week;
+  const unavailable = draft.unavailable ?? saved.unavailable;
+  const rules = draft.rules ?? saved.rules;
+  const setWeek = (next: Week) => setDraft((d) => ({ ...d, week: next }));
+  const setUnavailable = (next: UnavailableDays[]) =>
+    setDraft((d) => ({ ...d, unavailable: next }));
+  const setRules = (next: Rules) => setDraft((d) => ({ ...d, rules: next }));
+  /** A new creator hasn't saved yet: the defaults can be saved as they are. */
+  const firstTime = !bookings.setUp;
   const [tab, setTab] = useState<Tab>("availability");
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -129,18 +143,21 @@ export function AvailabilityPage() {
       setSaving(true);
       setTimeout(() => {
         setSaved({ week, unavailable, rules });
+        setDraft({});
         setSaving(false);
-        setToast({
-          text: "Availability saved! Your booked calls stay as they are.",
-        });
+        if (firstTime) {
+          setBookings({ ...bookings, setUp: true });
+          setToast({
+            text: "Availability saved! You're ready to take bookings.",
+            action: { label: "View bookings", run: () => router.push("/bookings") },
+          });
+        } else {
+          setToast({ text: "Availability saved! Your booked calls stay as they are." });
+        }
         resolve();
       }, SAVE_DELAY);
     });
-  const discard = () => {
-    setWeek(saved.week);
-    setUnavailable(saved.unavailable);
-    setRules(saved.rules);
-  };
+  const discard = () => setDraft({});
   const go = (to: Leaving) => {
     setLeaving(null);
     if (to.kind === "page") router.push(to.href);
@@ -168,17 +185,21 @@ export function AvailabilityPage() {
           <label className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2 text-xs text-heading">
             <GlobeIcon width={13} height={13} />
             <span className="sr-only">Time zone</span>
-            <select className="bg-transparent outline-none" defaultValue="Asia/Kolkata (IST)">
-              <option>Asia/Kolkata (IST)</option>
-              <option>Asia/Dubai (GST)</option>
-              <option>Europe/London (GMT)</option>
+            <select
+              className="bg-transparent outline-none"
+              value={timeZone}
+              onChange={(e) => setTimeZone(e.target.value)}
+            >
+              {TIME_ZONES.map((zone) => (
+                <option key={zone}>{zone}</option>
+              ))}
             </select>
           </label>
           {tab === "availability" && (
             <Button
               size="sm"
               fullWidth={false}
-              disabled={!dirty || saving || invalid}
+              disabled={!(dirty || firstTime) || saving || invalid}
               onClick={save}
             >
               {saving ? "Saving…" : "Save availability"}
@@ -326,7 +347,8 @@ export function AvailabilityPage() {
 
       {adding && (
         <UnavailableDaysDialog
-          booked={UPCOMING}
+          booked={bookings.setUp ? bookings.upcoming : []}
+          existing={unavailable}
           onCancel={() => setAdding(false)}
           onAdd={(days) => {
             setUnavailable([
@@ -389,7 +411,7 @@ export function AvailabilityPage() {
 
 /** The Pricing tab isn't in the provided frames, so it holds just the two call prices. */
 function PricingTab() {
-  const [prices, setPrices] = useState({ video: 1500, voice: 800 });
+  const [prices, setPrices] = usePersistedState("prices", PRICES);
   const rows = [
     { key: "video" as const, label: "Video call", length: "30 min" },
     { key: "voice" as const, label: "Voice call", length: "15 min" },

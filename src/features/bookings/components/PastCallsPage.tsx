@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BackIcon } from "@/components/ui/Icons";
-import { PAST_CALLS, rupees, shortDate, type PastCall } from "../data";
+import { PAST_CALLS } from "@/mocks/bookings";
+import { rupees, shortDate, type PastCall } from "../model";
 import { Avatar, KindIcon } from "./CallMeta";
 
 const FILTERS = ["All", "Completed", "Missed", "Declined", "Cancelled"] as const;

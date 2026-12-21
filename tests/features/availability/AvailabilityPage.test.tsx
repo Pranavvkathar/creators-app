@@ -1,12 +1,30 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { AvailabilityPage } from "@/features/availability/components/AvailabilityPage";
+import { seedSetUpBookings } from "../../seed";
 import { router } from "../../setup";
 
 const saveButton = () => screen.getByRole("button", { name: /save availability|saving/i });
 
+describe("AvailabilityPage, first time", () => {
+  it("can save the suggested hours as they are, which sets up bookings", async () => {
+    const user = userEvent.setup();
+    render(<AvailabilityPage />);
+    expect(saveButton()).toBeEnabled();
+    await user.click(saveButton());
+    expect(await screen.findByRole("status", {}, { timeout: 3000 })).toHaveTextContent(
+      "You're ready to take bookings.",
+    );
+    const stored = JSON.parse(window.localStorage.getItem("creators-app:bookings") ?? "{}");
+    expect(stored.setUp).toBe(true);
+    expect(saveButton()).toBeDisabled();
+  });
+});
+
 describe("AvailabilityPage", () => {
+  beforeEach(seedSetUpBookings);
+
   it("enables Save only after a change, then saves", async () => {
     const user = userEvent.setup();
     render(<AvailabilityPage />);
@@ -72,7 +90,7 @@ describe("AvailabilityPage", () => {
     await user.click(screen.getByRole("button", { name: "Add hours on Wednesday" }));
 
     const list = screen.getByRole("listbox", { name: "Wednesday range 2 start" });
-    expect(within(list).getByRole("option", { name: "12:00 PM" })).toBeDisabled();
+    expect(within(list).getByRole("option", { name: /^12:00 PM\s*In use$/ })).toBeDisabled();
     await user.click(within(list).getByRole("option", { name: "6:30 PM" }));
     expect(screen.getByRole("button", { name: "Wednesday range 2 start" })).toHaveTextContent(
       "6:30 PM",

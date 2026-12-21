@@ -18,7 +18,7 @@ export function ResetRequest() {
         <IdentityChip value={email} editHref="/signin" />
         <AuthHeading
           title="Reset your password"
-          subtitle="We'll send a reset link to this email address."
+          subtitle="We'll send a reset link to the email above."
         />
         <Button onClick={() => router.push("/signin/reset/sent")}>Send Reset Link</Button>
       </AuthCard>

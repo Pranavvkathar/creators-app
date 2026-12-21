@@ -63,8 +63,8 @@ export function CropPhotoDialog({
       </h2>
       <p className="mt-1 text-center text-sm text-body">
         {failed
-          ? "Something went wrong. Check your connection and try again."
-          : "For best results, use a PNG or JPG image at least 320 × 320px."}
+          ? "Check your connection and try again."
+          : "For best results, use a PNG or JPG image at least 300 × 300px."}
       </p>
       <div className="relative mt-4 aspect-square overflow-hidden rounded-lg bg-chip">
         {failed ? (

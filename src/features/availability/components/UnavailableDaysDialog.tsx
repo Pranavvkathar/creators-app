@@ -4,8 +4,9 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ChevronLeftIcon, ChevronRightIcon, WarningIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
-import { TODAY, shortDate, type UpcomingCall } from "@/features/bookings/data";
-import { daysBetween, type UnavailableDays } from "../schedule";
+import { shortDate, type UpcomingCall } from "@/features/bookings/model";
+import { TODAY } from "@/mocks/bookings";
+import { daysBetween, formatSpan, type UnavailableDays } from "../schedule";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const dayOnly = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -24,10 +25,13 @@ function monthGrid(year: number, month: number) {
 /** C27: pick a date range to block, with a warning for calls already booked on those days. */
 export function UnavailableDaysDialog({
   booked,
+  existing,
   onCancel,
   onAdd,
 }: {
   booked: UpcomingCall[];
+  /** Days already blocked, listed under the calendar. */
+  existing: UnavailableDays[];
   onCancel: () => void;
   onAdd: (days: Omit<UnavailableDays, "id">) => void;
 }) {
@@ -139,6 +143,12 @@ export function UnavailableDaysDialog({
           })}
         </div>
         <p className="mt-2 text-[11px] text-muted">Tap a start day, then an end day.</p>
+        {existing.map((u) => (
+          <p key={u.id} className="mt-1 text-[11px] text-muted">
+            {u.from.toLocaleDateString("en-US", { month: "short" })} {formatSpan(u.from, u.to)} is
+            already unavailable ({u.note})
+          </p>
+        ))}
       </div>
 
       {from && end && (
@@ -176,8 +186,8 @@ export function UnavailableDaysDialog({
             ))}
           </ul>
           <p className="mt-1.5 text-[11px] text-body">
-            These calls stay booked. We won&apos;t move or cancel them — you&apos;ll need to
-            reschedule them yourself.
+            These calls stay booked. If you can&apos;t make one, cancel it from Upcoming and
+            they&apos;re refunded automatically.
           </p>
         </div>
       )}

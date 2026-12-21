@@ -1,11 +1,14 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { BookingsPage } from "@/features/bookings/components/BookingsPage";
+import { seedSetUpBookings } from "../../seed";
 
 const upcoming = () => screen.getByRole("region", { name: /upcoming/i });
 
 describe("BookingsPage", () => {
+  beforeEach(seedSetUpBookings);
+
   it("lists requests, upcoming calls and the locked next-call button", () => {
     render(<BookingsPage />);
     expect(screen.getByRole("heading", { name: "Bookings" })).toBeInTheDocument();
@@ -81,6 +84,8 @@ describe("BookingsPage", () => {
 });
 
 describe("BookingsPage, brands and bulk actions", () => {
+  beforeEach(seedSetUpBookings);
+
   it("switches to brand requests and shows the summary counts", async () => {
     const user = userEvent.setup();
     render(<BookingsPage />);
@@ -118,5 +123,30 @@ describe("BookingsPage, brands and bulk actions", () => {
     await user.type(within(dialog).getByLabelText("Brand"), "Mamaearth");
     await user.click(submit);
     expect(within(upcoming()).getByText("Mamaearth")).toBeInTheDocument();
+  });
+});
+
+describe("BookingsPage, first visit", () => {
+  it("shows the first-time page until bookings are set up", () => {
+    render(<BookingsPage />);
+    expect(screen.getByRole("heading", { name: /get paid for your time/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /set up bookings/i })).toHaveAttribute(
+      "href",
+      "/bookings/availability",
+    );
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  });
+
+  it("keeps changes after a reload", async () => {
+    seedSetUpBookings();
+    const user = userEvent.setup();
+    const { unmount } = render(<BookingsPage />);
+    const priya = screen.getByRole("article", { name: /priya sharma/i });
+    await user.click(within(priya).getByRole("button", { name: "Accept" }));
+    unmount();
+
+    render(<BookingsPage />);
+    expect(screen.queryByRole("article", { name: /priya sharma/i })).not.toBeInTheDocument();
+    expect(within(upcoming()).getByText("Priya Sharma")).toBeInTheDocument();
   });
 });

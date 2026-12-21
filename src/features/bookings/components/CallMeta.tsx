@@ -1,5 +1,5 @@
 import { VideoIcon, VoiceIcon } from "@/components/ui/Icons";
-import type { CallKind } from "../data";
+import type { CallKind } from "../model";
 
 export function KindIcon({ kind, size = 12 }: { kind: CallKind; size?: number }) {
   const Icon = kind === "Video" ? VideoIcon : VoiceIcon;

@@ -13,10 +13,8 @@ import {
 import { Modal } from "@/components/ui/Modal";
 import { Toast, type ToastMessage } from "@/components/ui/Toast";
 import { useCallPhase } from "@/features/calls/useCallPhase";
+import { STATS } from "@/mocks/bookings";
 import {
-  REQUESTS,
-  STATS,
-  UPCOMING,
   acceptRequest,
   firstName,
   rupees,
@@ -24,8 +22,10 @@ import {
   type Audience,
   type CallRequest,
   type UpcomingCall,
-} from "../data";
+} from "../model";
+import { todaysCall, useBookings } from "../store";
 import { BookingLinkCard } from "./BookingLinkCard";
+import { BookingsWelcome } from "./BookingsWelcome";
 import { DeclineDialog } from "./DeclineDialog";
 import { NextCallCard } from "./NextCallCard";
 import { RequestCard } from "./RequestCard";
@@ -41,10 +41,19 @@ const TABS: { id: Audience; label: string }[] = [
 ];
 const byDate = (a: UpcomingCall, b: UpcomingCall) => a.date.getTime() - b.date.getTime();
 
-/** C1, C23, C32, C36, C48–C50: requests from fans and brands, and upcoming calls. */
+/**
+ * C1, C23, C32, C36, C48–C50: requests from fans and brands, and upcoming calls. Until the
+ * creator has saved their availability it shows the first-time landing page instead.
+ */
 export function BookingsPage() {
+  const [bookings, setBookings] = useBookings();
+  if (!bookings.setUp) return <BookingsWelcome />;
+  return <Bookings state={bookings} setState={(next) => setBookings({ ...bookings, ...next })} />;
+}
+
+function Bookings({ state, setState }: { state: Snapshot; setState: (next: Snapshot) => void }) {
   const phase = useCallPhase();
-  const [state, setState] = useState<Snapshot>({ requests: REQUESTS, upcoming: UPCOMING });
+  const nextCall = todaysCall({ setUp: true, ...state });
   const [tab, setTab] = useState<Audience>("fan");
   const [viewing, setViewing] = useState<CallRequest | null>(null);
   const [declining, setDeclining] = useState<CallRequest | null>(null);
@@ -222,6 +231,7 @@ export function BookingsPage() {
 
           <UpcomingList
             calls={state.upcoming}
+            nextId={nextCall?.id ?? null}
             phase={phase}
             onJoin={join}
             onDetails={setDetails}
@@ -232,7 +242,7 @@ export function BookingsPage() {
 
         <aside className="space-y-3">
           <SummaryCards requests={state.requests} upcoming={state.upcoming} />
-          <NextCallCard phase={phase} onJoin={join} />
+          <NextCallCard call={nextCall} phase={phase} onJoin={join} />
           <BookingLinkCard onCopied={() => setToast({ text: "Booking link copied" })} />
         </aside>
       </div>

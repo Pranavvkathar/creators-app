@@ -1,25 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { CloseIcon, VideoIcon } from "@/components/ui/Icons";
-import { NEXT_CALL } from "@/features/bookings/data";
+import { todaysCall, useBookings } from "@/features/bookings/store";
 import { useCallPhase } from "./useCallPhase";
 
 /**
- * C51 / C51b: the pop-up for the next call, shown on every dashboard page
- * except Bookings, which already has the next-call card.
+ * C51 / C51b: the pop-up for the next call, shown on every dashboard page.
+ * Per the UX notes it shows "no matter where the creator is on their dashboard". It only
+ * appears when there is a call today: cancelling that call removes it.
  */
 export function CallNotifier() {
   const phase = useCallPhase();
-  const pathname = usePathname();
+  const [bookings] = useBookings();
   const [dismissed, setDismissed] = useState<string | null>(null);
+  const call = todaysCall(bookings);
 
-  if (phase === "later" || pathname.startsWith("/bookings") || dismissed === phase) return null;
+  if (!call || phase === "later" || dismissed === phase) return null;
   const live = phase === "live";
-  const first = NEXT_CALL.name.split(" ")[0];
+  const first = call.name.split(" ")[0];
 
   return (
     <div
@@ -28,7 +29,7 @@ export function CallNotifier() {
     >
       <div className="flex items-start gap-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-chip text-xs font-semibold">
-          {NEXT_CALL.name[0]}
+          {call.name[0]}
         </span>
         <div className="min-w-0 flex-1">
           <p
@@ -42,7 +43,7 @@ export function CallNotifier() {
               : `Your call with ${first} is coming up`}
           </p>
           <p className="mt-0.5 text-xs text-muted">
-            {NEXT_CALL.name} · {NEXT_CALL.kind} · {NEXT_CALL.duration}
+            {call.name} · {call.kind} · {call.duration}
           </p>
         </div>
         <button

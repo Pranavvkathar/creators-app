@@ -32,10 +32,11 @@ describe("auth rules", () => {
     expect(formatPhone("+919876543210")).toBe("+91 98765 43210");
   });
 
-  it("needs 8+ characters with a letter and a number for new passwords", () => {
+  it("needs 8+ characters with a letter, a number and a symbol for new passwords", () => {
     expect(isStrongPassword("weak")).toBe(false);
     expect(isStrongPassword("password")).toBe(false);
-    expect(isStrongPassword("creator123")).toBe(true);
+    expect(isStrongPassword("creator123")).toBe(false);
+    expect(isStrongPassword("creator@123")).toBe(true);
   });
 
   it("rejects the demo wrong code and incomplete codes", () => {
@@ -48,7 +49,7 @@ describe("auth rules", () => {
     expect(isValidUsername("aanya.k")).toBe(true);
     expect(isValidUsername("Aa")).toBe(false);
     expect(isUsernameTaken("Aanya")).toBe(true);
-    expect(suggestUsernames("Aanya", "Kapoor")).toEqual(["aanyakapoor", "aanya.kapoor", "aanya_k"]);
+    expect(suggestUsernames("Aanya", "Kapoor")).toEqual(["aanya.kapoor", "aanya_k", "itsaanya"]);
   });
 
   it("only takes PNG or JPG photos under 5MB", () => {

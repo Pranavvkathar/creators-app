@@ -83,7 +83,7 @@ export function SignInForm({ method }: { method: "email" | "phone" }) {
           type={isEmailMethod ? "email" : "tel"}
           inputMode={isEmailMethod ? "email" : "tel"}
           autoComplete={isEmailMethod ? "email" : "tel"}
-          placeholder={isEmailMethod ? "you@email.com" : "+91 98765 43210"}
+          placeholder={isEmailMethod ? "you@email.com" : "+91 00000 00000"}
           value={value}
           error={error}
           onChange={(e) => {

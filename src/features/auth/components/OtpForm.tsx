@@ -102,12 +102,15 @@ export function OtpForm() {
                 />
               ))}
             </div>
-            {error && <FieldError>Incorrect code. Please check and try again.</FieldError>}
+            {error && <FieldError>That code didn&apos;t match. Try again.</FieldError>}
           </fieldset>
           <p className="text-center text-sm text-muted">
             Didn&apos;t get a code?{" "}
             {wait > 0 ? (
-              <span>Resend in {wait}s</span>
+              <span>
+                <strong className="font-semibold text-heading">Resend</strong> in 00:
+                {String(wait).padStart(2, "0")}
+              </span>
             ) : (
               <button
                 type="button"

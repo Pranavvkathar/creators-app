@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { UserIcon } from "@/components/ui/Icons";
+import { ShareLinkIcon, UserIcon } from "@/components/ui/Icons";
 
 const Tile = ({ className = "" }: { className?: string }) => (
   <div className={`rounded bg-placeholder ${className}`} />
 );
 
 /** One feed post: a big image beside a 2×2 grid, the last tile showing how many more there are. */
-function Post({ caption, more }: { caption: string; more?: number }) {
+function Post({ when, caption, more }: { when: string; caption: string; more?: number }) {
   return (
     <article className="rounded-lg border border-line p-2">
-      <p className="text-[8px] text-muted">2 days ago</p>
+      <p className="text-[8px] text-muted">{when}</p>
       <div className="mt-1 grid h-28 grid-cols-[1.4fr_1fr_1fr] grid-rows-2 gap-1">
         <Tile className="row-span-2" />
         <Tile />
@@ -64,13 +64,14 @@ export function SitePreview({
       <div className="flex items-center justify-between border-b border-line px-4 py-2 text-[10px]">
         <nav className="flex gap-4">
           <span className="border-b-2 border-ink pb-0.5 font-semibold text-heading">Home</span>
-          <span className="text-muted">Exclusives</span>
+          <span className="text-muted">Exclusive</span>
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-heading">Log in</span>
           <span className="rounded-md px-2.5 py-1 font-medium text-white" style={fill}>
             Join
           </span>
+          <ShareLinkIcon width={12} height={12} className="text-muted" aria-label="Share" />
         </div>
       </div>
 
@@ -91,12 +92,13 @@ export function SitePreview({
                 {name} <span style={{ color: accent }}>✓</span>
               </p>
               <p className="mt-1 text-[8px] leading-snug text-muted">
-                Wellness creator · Yoga &amp; mindful living. Daily flows, breathwork and slow
-                mornings.
+                Yoga teacher &amp; wellness coach · slow living advocate. Sharing what&apos;s
+                helping me build a life that feels good, one mindful step at a time.{" "}
+                <span className="font-medium text-heading">see more</span>
               </p>
               <div className="mt-2 grid w-full grid-cols-2 gap-1">
                 <span className="rounded py-1 text-[8px] font-medium text-white" style={fill}>
-                  Book a Session
+                  Send Enquiry
                 </span>
                 <span className="rounded border border-line py-1 text-[8px] text-heading">
                   Connect ▾
@@ -122,29 +124,33 @@ export function SitePreview({
           <div className="flex gap-1 text-[8px]">
             <span className="rounded-full bg-ink px-2 py-0.5 text-white">All</span>
             <span className="rounded-full border border-line px-2 py-0.5 text-body">
-              Members only
+              Members Only
             </span>
-            <span className="rounded-full border border-line px-2 py-0.5 text-body">Posts</span>
+            <span className="rounded-full border border-line px-2 py-0.5 text-body">Public</span>
           </div>
           <p className="text-[9px] font-semibold text-heading">Recent</p>
           <Post
-            caption="Sunrise flow from the beach retreat — full 20-minute class for members."
+            when="Pinned · 1d ago"
+            caption="Sunday market haul + what's in my studio bag this week"
             more={3}
           />
-          <Post caption="Three things that changed my mornings this year, and the routine I keep coming back to." />
+          <Post
+            when="3d ago"
+            caption="Three things I wish someone told me before my first year of teaching yoga: your body will not look like your students' bodies…"
+          />
         </div>
 
         {/* Promotions */}
         <div className="flex flex-col gap-2">
           <div className="rounded-lg p-2.5 text-white" style={fill}>
             <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[7px] font-semibold uppercase">
-              Upcoming live
+              Upcoming event
             </span>
             <p className="mt-1.5 text-[10px] leading-tight font-semibold">
-              Live Q&amp;A: Building a New Morning Routine
+              Live Q&amp;A: Building a Slow Morning Routine
             </p>
             <span className="mt-2 inline-block rounded bg-white px-2 py-0.5 text-[8px] font-medium text-heading">
-              Get reminder
+              Set Reminder
             </span>
           </div>
           <div className="flex items-center justify-between">
@@ -152,8 +158,8 @@ export function SitePreview({
             <span className="text-[8px] text-muted">View all</span>
           </div>
           {[
-            ["Community Pass", "₹199/mo", "Weekly flows and member posts"],
-            ["Inner Circle", "₹999/mo", "Everything, plus a monthly 1:1 call"],
+            ["Community", "₹199/mo", "Community posts & Lives"],
+            ["Inner Circle", "₹599/mo", "Everything + 1:1 access"],
           ].map(([title, price, perks]) => (
             <div key={title} className="rounded-lg border border-line p-2">
               <p className="text-[9px] font-semibold text-heading">{title}</p>

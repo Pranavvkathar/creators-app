@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/Button";
 import { ClockIcon, MoreIcon, VideoIcon } from "@/components/ui/Icons";
 import { Popover } from "@/components/ui/Popover";
 import type { CallPhase } from "@/features/calls/useCallPhase";
-import { NEXT_CALL, TODAY, dayLabel, rupees, sameDay, type UpcomingCall } from "../data";
+import { TODAY } from "@/mocks/bookings";
+import { dayLabel, rupees, sameDay, type UpcomingCall } from "../model";
 import { Avatar, KindIcon } from "./CallMeta";
 
 export function UpcomingList({
   calls,
+  nextId,
   phase,
   onJoin,
   onDetails,
@@ -17,6 +19,8 @@ export function UpcomingList({
   onCancelAll,
 }: {
   calls: UpcomingCall[];
+  /** The call later today, which gets the countdown and the Join button. */
+  nextId: string | null;
   phase: CallPhase;
   onJoin: () => void;
   onDetails: (call: UpcomingCall) => void;
@@ -36,7 +40,7 @@ export function UpcomingList({
       <ul className="mt-2 divide-y divide-line rounded-xl border border-line bg-white">
         {calls.map((call) => {
           const today = sameDay(call.date, TODAY);
-          const isNext = call.id === NEXT_CALL.id;
+          const isNext = call.id === nextId;
           return (
             <li key={call.id} className="flex items-center gap-3 px-4 py-3">
               <span
