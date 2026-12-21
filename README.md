@@ -3,7 +3,7 @@
 The creator **sign-up / login** and **bookings** flows from the Figma design, built as a
 frontend-only Next.js app.
 
-- **Live demo:** _add the Vercel URL here_
+- **Live demo:** https://creators-app-three-beta.vercel.app
 - **Code:** https://github.com/Pranavvkathar/creators-app
 
 ## Quick tour (about 3 minutes)
