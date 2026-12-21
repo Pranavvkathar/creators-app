@@ -22,6 +22,7 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener("popstate", onChange);
 }
 
+/** Reads the call phase from `?call=` in the URL. */
 export function useCallPhase(): CallPhase {
   return useSyncExternalStore(subscribe, read, () => "later");
 }

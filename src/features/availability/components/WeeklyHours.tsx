@@ -5,6 +5,7 @@ import { CheckIcon, CloseIcon, PlusIcon } from "@/components/ui/Icons";
 import {
   TIME_OPTIONS,
   copyHours,
+  h,
   nextRange,
   rangeError,
   type Day,
@@ -14,7 +15,10 @@ import {
 import { CopyHoursPopover } from "./CopyHoursPopover";
 import { TimePicker } from "./TimePicker";
 
-const ALL_TIMES = TIME_OPTIONS.concat(24 * 60);
+/** The picker's times, plus midnight so a range can end at the end of the day. */
+const ALL_TIMES = TIME_OPTIONS.concat(h(24));
+/** Hours given to a day when it's switched on with none set. */
+const DEFAULT_RANGE = { start: h(10), end: h(18) };
 
 /** True when a time falls inside one of the day's other ranges. */
 const clashes = (day: Day, index: number, time: number, edge: "start" | "end") =>
@@ -62,9 +66,7 @@ export function WeeklyHours({ week, onChange }: { week: Week; onChange: (week: W
                     update(day.name, {
                       enabled: e.target.checked,
                       ranges:
-                        e.target.checked && day.ranges.length === 0
-                          ? [{ start: 600, end: 1080 }]
-                          : day.ranges,
+                        e.target.checked && day.ranges.length === 0 ? [DEFAULT_RANGE] : day.ranges,
                     })
                   }
                   className="size-4 accent-ink"

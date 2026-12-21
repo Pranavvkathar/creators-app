@@ -6,11 +6,16 @@ import { useCallback, useSyncExternalStore } from "react";
  * There is no backend, so the demo keeps its state in localStorage: what the creator typed
  * while signing up, their bookings and their availability all survive a reload.
  *
- * Built on useSyncExternalStore: the server render (and the first client render) use the
- * seed value, then the stored value takes over without a hydration mismatch.
+ * Built on useSyncExternalStore: the server render (and the first client render) can't see
+ * localStorage, so they use the seed value; the stored value takes over right after, without
+ * a hydration mismatch. `loaded` says which one you have: wait for it before redirecting or
+ * before copying the value into local state.
  */
 const PREFIX = "creators-app:";
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+/** What the server render returns: localStorage hasn't been read yet. */
+const NOT_LOADED = Symbol("not loaded");
 
 const cache = new Map<string, unknown>();
 const listeners = new Set<() => void>();
@@ -61,13 +66,20 @@ function write<T>(key: string, value: T) {
 
 type SetValue<T> = (next: T | ((previous: T) => T)) => void;
 
-/** Like useState, but kept in localStorage under `key`. `initial` must be a stable value. */
-export function usePersistedState<T>(key: string, initial: T): [T, SetValue<T>] {
-  const value = useSyncExternalStore(
+/**
+ * Like useState, but kept in localStorage under `key`. `initial` must be a stable value
+ * (a module constant), as it is the dependency of the setter.
+ */
+export function usePersistedState<T>(
+  key: string,
+  initial: T,
+): [value: T, setValue: SetValue<T>, loaded: boolean] {
+  const stored = useSyncExternalStore<T | typeof NOT_LOADED>(
     subscribe,
     () => read(key, initial),
-    () => initial,
+    () => NOT_LOADED,
   );
+  const loaded = stored !== NOT_LOADED;
   const set = useCallback<SetValue<T>>(
     (next) => {
       const previous = read(key, initial);
@@ -75,7 +87,7 @@ export function usePersistedState<T>(key: string, initial: T): [T, SetValue<T>] 
     },
     [key, initial],
   );
-  return [value, set];
+  return [loaded ? stored : initial, set, loaded];
 }
 
 /** Clears everything the demo stored, so it starts again from the seed data. */

@@ -20,7 +20,7 @@ export function Toast({ toast, onDone }: { toast: ToastMessage | null; onDone: (
   return (
     <div
       role="status"
-      className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#1f9d55] px-4 py-2 text-sm font-medium text-white shadow-card"
+      className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-success px-4 py-2 text-sm font-medium text-white shadow-card"
     >
       <CheckIcon width={14} height={14} />
       <span>{toast.text}</span>

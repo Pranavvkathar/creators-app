@@ -45,6 +45,7 @@ export const thisWeek = (calls: UpcomingCall[]) =>
     return days >= 0 && days < 7;
   });
 
+/** The reason chips in the decline dialog. */
 export const DECLINE_REASONS = [
   "I'm not available then",
   "Not something I offer",
@@ -63,11 +64,14 @@ export const sameDay = (a: Date, b: Date) =>
 export const shortDate = (date: Date) =>
   date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
-/** "TODAY" or "WED" for the date tile. */
+/** "Today" or "Wed" for the date tile (shown in capitals by CSS). */
 export const dayLabel = (date: Date) =>
   sameDay(date, TODAY) ? "Today" : date.toLocaleDateString("en-US", { weekday: "short" });
 
 export const firstName = (name: string) => name.split(" ")[0];
+
+/** "1 call", "3 calls" */
+export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /** Turns an accepted request into an upcoming call, kept in date order. */
 export function acceptRequest(upcoming: UpcomingCall[], request: CallRequest): UpcomingCall[] {

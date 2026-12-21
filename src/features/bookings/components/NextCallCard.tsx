@@ -35,7 +35,7 @@ export function NextCallCard({
       <section aria-label="Next call" className="rounded-xl bg-ink p-4 text-white">
         <div className="flex items-center justify-between text-[11px]">
           <span
-            className={`rounded-full px-2 py-0.5 ${phase === "live" ? "bg-error/20 text-[#ff8a8a]" : "bg-white/10 text-white/70"}`}
+            className={`rounded-full px-2 py-0.5 ${phase === "live" ? "bg-error/20 text-error-light" : "bg-white/10 text-white/70"}`}
           >
             {copy.tag}
           </span>

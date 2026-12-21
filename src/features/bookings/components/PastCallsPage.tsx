@@ -11,10 +11,10 @@ const FILTERS = ["All", "Completed", "Missed", "Declined", "Cancelled"] as const
 type Filter = (typeof FILTERS)[number];
 
 const STATUS_STYLE: Record<PastCall["status"], string> = {
-  Completed: "bg-[#e7f7ee] text-[#1f9d55]",
-  Missed: "bg-[#fff4e5] text-[#c2620a]",
+  Completed: "bg-success-soft text-success",
+  Missed: "bg-warning-soft text-warning",
   Declined: "bg-chip text-body",
-  Cancelled: "bg-[#fdecec] text-error",
+  Cancelled: "bg-error-soft text-error",
 };
 
 /** Booking history, linked from "Past calls" on the bookings page. */

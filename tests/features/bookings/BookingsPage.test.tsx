@@ -68,6 +68,22 @@ describe("BookingsPage", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("closes only the top dialog on Escape, then returns focus", async () => {
+    const user = userEvent.setup();
+    render(<BookingsPage />);
+    const rohan = screen.getByRole("article", { name: /rohan mehta/i });
+    await user.click(within(rohan).getByRole("button", { name: /view details/i }));
+    const panel = screen.getByRole("dialog", { name: "Rohan Mehta" });
+    const decline = within(panel).getByRole("button", { name: "Decline" });
+    await user.click(decline);
+    expect(screen.getByRole("dialog", { name: "Decline Rohan's request?" })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: /decline/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Rohan Mehta" })).toBeInTheDocument();
+    expect(decline).toHaveFocus();
+  });
+
   it("cancels an upcoming call from its menu", async () => {
     const user = userEvent.setup();
     render(<BookingsPage />);
@@ -123,6 +139,28 @@ describe("BookingsPage, brands and bulk actions", () => {
     await user.type(within(dialog).getByLabelText("Brand"), "Mamaearth");
     await user.click(submit);
     expect(within(upcoming()).getByText("Mamaearth")).toBeInTheDocument();
+  });
+
+  it("won't book a brand call at a time that's already taken", async () => {
+    const user = userEvent.setup();
+    render(<BookingsPage />);
+    // Meera Iyer is booked Sat, Oct 10, 12:00 – 12:30 PM; book a brand into the first slot of
+    // that day twice: the second time the slot is taken.
+    for (const attempt of [1, 2]) {
+      await user.click(screen.getByRole("button", { name: "Schedule a brand call" }));
+      const dialog = screen.getByRole("dialog", { name: "Schedule a brand call" });
+      await user.type(within(dialog).getByLabelText("Brand"), "Nykaa");
+      await user.selectOptions(within(dialog).getByLabelText("Day"), "Sat, Oct 10");
+      const submit = within(dialog).getByRole("button", { name: "Schedule call" });
+      if (attempt === 1) {
+        await user.click(submit);
+      } else {
+        expect(within(dialog).getByRole("alert")).toHaveTextContent(
+          "You already have a call at this time.",
+        );
+        expect(submit).toBeDisabled();
+      }
+    }
   });
 });
 

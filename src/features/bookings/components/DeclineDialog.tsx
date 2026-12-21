@@ -9,7 +9,10 @@ import { DECLINE_REASONS, firstName, rupees, shortDate, type CallRequest } from 
 export type Decline = { reason: string; message: string; sendLink: boolean };
 const MAX_MESSAGE = 300;
 
-/** C36: decline a fan's request with a reason, an optional message and the refund notice. */
+/**
+ * C36: decline a request with a reason and an optional message. Fans see the refund notice;
+ * brands are told no payment is taken.
+ */
 export function DeclineDialog({
   request,
   onCancel,

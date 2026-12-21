@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useId } from "react";
 import { Button } from "@/components/ui/Button";
 import { CalendarIcon, CloseIcon, RupeeIcon, VideoIcon, VoiceIcon } from "@/components/ui/Icons";
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { firstName, rupees, shortDate, type CallRequest } from "../model";
 import { RespondBadge } from "./CallMeta";
 
@@ -19,11 +20,7 @@ export function RequestPanel({
   onAccept: () => void;
 }) {
   const titleId = useId();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const panel = useDialogFocus<HTMLElement>();
 
   const first = firstName(request.name);
   const rows = [
@@ -58,10 +55,13 @@ export function RequestPanel({
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <aside
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="absolute top-0 right-0 flex h-full w-full max-w-[400px] flex-col bg-white shadow-card"
+        tabIndex={-1}
+        onKeyDown={(e) => e.key === "Escape" && onClose()}
+        className="absolute top-0 right-0 flex h-full w-full max-w-[400px] flex-col bg-white shadow-card outline-none"
       >
         <header className="flex items-start gap-3 border-b border-line p-5">
           <span className="grid size-10 place-items-center rounded-full bg-chip text-sm font-semibold">

@@ -1,6 +1,8 @@
-import { screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it } from "vitest";
+import { AuthFlowProvider } from "@/features/auth/AuthFlowContext";
 import { PasswordForm } from "@/features/auth/components/PasswordForm";
 import { router } from "../../../setup";
 import { renderWithFlow } from "../renderWithFlow";
@@ -43,6 +45,32 @@ describe("PasswordForm", () => {
     await userEvent.type(input, "creator@123");
     await userEvent.click(screen.getByRole("button", { name: "Create Account" }));
     expect(router.push).toHaveBeenCalledWith("/signup/profile");
+  });
+
+  it("keeps the step after a reload, using the email saved in this browser", async () => {
+    window.localStorage.setItem(
+      "creators-app:auth",
+      JSON.stringify({
+        email: "aanya@example.com",
+        phone: "",
+        profile: { firstName: "", lastName: "", username: "", photo: null },
+      }),
+    );
+    router.replace.mockClear();
+    const page = (
+      <AuthFlowProvider>
+        <PasswordForm mode="enter" />
+      </AuthFlowProvider>
+    );
+    // Like a real page load: server HTML first (no localStorage there), then hydration.
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(page);
+    document.body.append(container);
+    await act(async () => {
+      render(page, { container, hydrate: true });
+    });
+    expect(screen.getByText("aanya@example.com")).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it("sends a fresh visit with no email back to sign in", () => {

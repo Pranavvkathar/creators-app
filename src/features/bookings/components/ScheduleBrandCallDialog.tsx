@@ -2,18 +2,27 @@
 
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { FieldError } from "@/components/ui/FieldError";
 import { Modal } from "@/components/ui/Modal";
 import { TODAY } from "@/mocks/bookings";
-import { shortDate, type UpcomingCall } from "../model";
+import { sameDay, shortDate, type UpcomingCall } from "../model";
 
 const SLOTS = ["10:00 – 10:30 AM", "11:30 AM – 12:00 PM", "3:00 – 3:30 PM", "5:00 – 5:30 PM"];
-const DAYS = Array.from({ length: 7 }, (_, i) => new Date(2026, 9, TODAY.getDate() + i + 1));
+/** The next seven days after today. */
+const DAYS = Array.from(
+  { length: 7 },
+  (_, i) => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + i + 1),
+);
+const MIN_NAME = 2;
 
 /** "Schedule a brand call" from the C36 header: book a call with a brand you're talking to. */
 export function ScheduleBrandCallDialog({
+  booked,
   onCancel,
   onSchedule,
 }: {
+  /** Calls already booked, so the same time can't be taken twice. */
+  booked: UpcomingCall[];
   onCancel: () => void;
   onSchedule: (call: UpcomingCall) => void;
 }) {
@@ -25,6 +34,8 @@ export function ScheduleBrandCallDialog({
   const field =
     "mt-1.5 h-9 w-full rounded-lg border border-line bg-white px-3 text-sm outline-none focus:border-ink";
   const label = "block text-xs font-semibold text-heading";
+  const name = brand.trim();
+  const taken = booked.some((c) => sameDay(c.date, DAYS[day]) && c.time === slot);
 
   return (
     <Modal
@@ -39,12 +50,12 @@ export function ScheduleBrandCallDialog({
           <Button
             size="sm"
             fullWidth={false}
-            disabled={brand.trim().length < 2}
+            disabled={name.length < MIN_NAME || taken}
             onClick={() =>
               onSchedule({
-                id: `brand-${brand.trim().toLowerCase()}-${day}`,
+                id: `brand-${name.toLowerCase()}-${DAYS[day].getDate()}-${slot}`,
                 audience: "brand",
-                name: brand.trim(),
+                name,
                 kind: "Video",
                 duration,
                 price: 0,
@@ -102,6 +113,11 @@ export function ScheduleBrandCallDialog({
           </select>
         </div>
       </div>
+      {taken && (
+        <div className="mt-2">
+          <FieldError>You already have a call at this time. Pick another day or time.</FieldError>
+        </div>
+      )}
       <fieldset className="mt-4">
         <legend className={label}>Length</legend>
         <div className="mt-1.5 flex gap-2">

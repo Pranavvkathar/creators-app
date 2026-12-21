@@ -4,7 +4,9 @@
  */
 import { EXISTING_ACCOUNTS, REJECTED_OTP, TAKEN_USERNAMES } from "@/mocks/accounts";
 
+/** Digits in the one-time code. */
 export const OTP_LENGTH = 6;
+/** Largest profile photo accepted: 5 MB. */
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ["image/png", "image/jpeg"];
 
@@ -35,6 +37,7 @@ export const isValidUsername = (username: string) => /^[a-z0-9._]{3,30}$/.test(u
 export const isUsernameTaken = (username: string) =>
   TAKEN_USERNAMES.includes(username.toLowerCase());
 
+/** Three usernames built from the creator's name, offered when theirs is taken. */
 export function suggestUsernames(first: string, last: string) {
   const a = first.toLowerCase().replace(/[^a-z0-9]/g, "") || "creator";
   const b = last.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -42,6 +45,7 @@ export function suggestUsernames(first: string, last: string) {
 }
 
 type PhotoProblem = "type" | "size" | null;
+/** Why a picked file can't be used as the profile photo, or null when it can. */
 export function checkPhoto(file: Pick<File, "type" | "size">): PhotoProblem {
   if (!PHOTO_TYPES.includes(file.type)) return "type";
   if (file.size > MAX_PHOTO_BYTES) return "size";

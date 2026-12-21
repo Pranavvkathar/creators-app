@@ -44,6 +44,12 @@ export function ProfileForm() {
     setToCrop(URL.createObjectURL(file));
   }
 
+  /** Closes the crop dialog and frees the picked file's temporary URL. */
+  function closeCrop() {
+    if (toCrop) URL.revokeObjectURL(toCrop);
+    setToCrop(null);
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     const name = username.trim().toLowerCase();
@@ -168,11 +174,11 @@ export function ProfileForm() {
       {toCrop && (
         <CropPhotoDialog
           src={toCrop}
-          onCancel={() => setToCrop(null)}
+          onCancel={closeCrop}
           onSave={(url) => {
             setPhoto(url);
             setPhotoError(null);
-            setToCrop(null);
+            closeCrop();
           }}
         />
       )}

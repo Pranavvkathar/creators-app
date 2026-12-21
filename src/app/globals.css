@@ -15,6 +15,15 @@
   --color-disabled: #e6e6e8;
   --color-disabled-text: #a9a8b0;
   --color-error: #dc2626;
+  --color-error-hover: #c81e1e;
+  --color-error-soft: #fdecec;
+  --color-error-light: #ff8a8a; /* on dark backgrounds */
+  --color-success: #1f9d55;
+  --color-success-soft: #e7f7ee;
+  --color-warning: #c2620a;
+  --color-warning-soft: #fff4e5;
+  --color-warning-line: #f5d0a9;
+  --color-sidebar: #f6f6f8;
   --color-brand: #592eff;
   --color-placeholder: #d9d9d9;
 

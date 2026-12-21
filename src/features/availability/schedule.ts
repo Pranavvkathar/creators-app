@@ -7,11 +7,13 @@ export type UnavailableDays = { id: string; from: Date; to: Date; note: string }
 
 export type Rules = { breakBetween: string; notice: string; bookUpTo: string };
 
+/** The booking rules most creators keep; "Reset to recommended" restores them. */
 export const RECOMMENDED_RULES: Rules = {
   breakBetween: "15 min",
   notice: "24 hours",
   bookUpTo: "30 days ahead",
 };
+/** The choices in each booking-rule dropdown. */
 export const RULE_OPTIONS = {
   breakBetween: ["No break", "5 min", "10 min", "15 min", "30 min"],
   notice: ["1 hour", "4 hours", "12 hours", "24 hours", "48 hours"],

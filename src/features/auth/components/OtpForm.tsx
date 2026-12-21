@@ -19,7 +19,7 @@ import { RequireIdentity } from "./RequireIdentity";
 
 const RESEND_SECONDS = 30;
 
-/** 3e: six-digit code sent to the mobile number. */
+/** 3e: the one-time code sent to the mobile number, with paste support and a resend timer. */
 export function OtpForm() {
   const router = useRouter();
   const { phone } = useAuthFlow();
@@ -75,7 +75,7 @@ export function OtpForm() {
         </button>
         <AuthHeading
           title="Enter verification code"
-          subtitle={`We sent a 6-digit code to ${phone ? formatPhone(phone) : "your phone"}.`}
+          subtitle={`We sent a ${OTP_LENGTH}-digit code to ${phone ? formatPhone(phone) : "your phone"}.`}
         />
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">
           <fieldset className="flex flex-col gap-3">

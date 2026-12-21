@@ -54,10 +54,11 @@ const SECTIONS: { title: string; items: Item[] }[] = [
 
 const itemClass = "flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px]";
 
+/** The dashboard sidebar. Only Home and Bookings are part of this prototype. */
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 flex h-screen w-[220px] shrink-0 flex-col border-r border-line bg-[#f6f6f8] px-3 py-5">
+    <aside className="sticky top-0 flex h-screen w-[220px] shrink-0 flex-col border-r border-line bg-sidebar px-3 py-5">
       <Link href="/dashboard" className="flex items-center gap-2 px-2 text-[15px] font-semibold">
         <span className="size-5 rounded-[5px] bg-ink" aria-hidden />
         Creators.app
@@ -90,7 +91,7 @@ export function Sidebar() {
                   <>
                     <Icon width={15} height={15} />
                     <span className="flex-1 text-left">{label}</span>
-                    {badge && (
+                    {badge !== undefined && badge > 0 && (
                       <span className="grid size-4 place-items-center rounded-full bg-error text-[10px] font-semibold text-white">
                         {badge}
                       </span>

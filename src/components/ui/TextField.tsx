@@ -14,6 +14,7 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   labelClass?: string;
 };
 
+/** A labelled input with an error or hint line. Password fields get a show/hide toggle. */
 export function TextField({
   label,
   labelAction,

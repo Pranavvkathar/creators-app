@@ -17,6 +17,7 @@ import { STATS } from "@/mocks/bookings";
 import {
   acceptRequest,
   firstName,
+  plural,
   rupees,
   shortDate,
   type Audience,
@@ -46,9 +47,11 @@ const byDate = (a: UpcomingCall, b: UpcomingCall) => a.date.getTime() - b.date.g
  * creator has saved their availability it shows the first-time landing page instead.
  */
 export function BookingsPage() {
-  const [bookings, setBookings] = useBookings();
+  const [bookings, setBookings, loaded] = useBookings();
+  // Until localStorage is read we can't tell which page this creator should see.
+  if (!loaded) return null;
   if (!bookings.setUp) return <BookingsWelcome />;
-  return <Bookings state={bookings} setState={(next) => setBookings({ ...bookings, ...next })} />;
+  return <Bookings state={bookings} setState={(next) => setBookings((b) => ({ ...b, ...next }))} />;
 }
 
 function Bookings({ state, setState }: { state: Snapshot; setState: (next: Snapshot) => void }) {
@@ -98,7 +101,7 @@ function Bookings({ state, setState }: { state: Snapshot; setState: (next: Snaps
       const refund = state.upcoming.reduce((sum, c) => sum + c.price, 0);
       change(
         { ...state, upcoming: [] },
-        `${state.upcoming.length} calls cancelled · ${rupees(refund)} refunded`,
+        `${plural(state.upcoming.length, "call")} cancelled · ${rupees(refund)} refunded`,
       );
       return;
     }
@@ -157,8 +160,8 @@ function Bookings({ state, setState }: { state: Snapshot; setState: (next: Snaps
               <p className="mt-0.5 text-[15px] font-semibold text-heading">{stat.value}</p>
             </div>
             <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
-              <TrendUpIcon width={13} height={13} className="text-[#1f9d55]" />
-              <span className="font-medium text-[#1f9d55]">+12</span> from last week
+              <TrendUpIcon width={13} height={13} className="text-success" />
+              <span className="font-medium text-success">+12</span> from last week
             </p>
           </li>
         ))}
@@ -263,7 +266,11 @@ function Bookings({ state, setState }: { state: Snapshot; setState: (next: Snaps
         />
       )}
       {scheduling && (
-        <ScheduleBrandCallDialog onCancel={() => setScheduling(false)} onSchedule={schedule} />
+        <ScheduleBrandCallDialog
+          booked={state.upcoming}
+          onCancel={() => setScheduling(false)}
+          onSchedule={schedule}
+        />
       )}
       {details && (
         <Modal
@@ -281,7 +288,7 @@ function Bookings({ state, setState }: { state: Snapshot; setState: (next: Snaps
         <Modal
           title={
             cancelling === "all"
-              ? `Cancel all ${state.upcoming.length} upcoming calls?`
+              ? `Cancel ${state.upcoming.length === 1 ? "your" : "all"} ${plural(state.upcoming.length, "upcoming call")}?`
               : `Cancel your call with ${firstName(cancelling.name)}?`
           }
           subtitle={

@@ -171,8 +171,11 @@ export function UnavailableDaysDialog({
       />
 
       {clashes.length > 0 && (
-        <div role="alert" className="mt-4 rounded-lg border border-[#f5d0a9] bg-[#fff7ed] p-3">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-[#c2620a]">
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-warning-line bg-warning-soft p-3"
+        >
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-warning">
             <WarningIcon width={13} height={13} />
             {clashes.length} booked {clashes.length === 1 ? "call falls" : "calls fall"} on these
             days

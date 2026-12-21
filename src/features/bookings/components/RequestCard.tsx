@@ -3,6 +3,7 @@ import { CalendarIcon, ChevronRightIcon, ClockIcon } from "@/components/ui/Icons
 import { rupees, shortDate, type CallRequest } from "../model";
 import { Avatar, KindIcon, RespondBadge } from "./CallMeta";
 
+/** One request under "Needs your response", with View details, Decline and Accept. */
 export function RequestCard({
   request,
   onView,

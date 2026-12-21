@@ -7,9 +7,10 @@ const variants: Record<Variant, string> = {
   primary: "bg-ink text-white disabled:bg-disabled disabled:text-disabled-text",
   brand: "bg-brand text-white disabled:bg-disabled disabled:text-disabled-text",
   secondary: "border border-line bg-field text-heading hover:bg-chip",
-  danger: "bg-error text-white hover:bg-[#c81e1e] disabled:bg-disabled disabled:text-disabled-text",
+  danger:
+    "bg-error text-white hover:bg-error-hover disabled:bg-disabled disabled:text-disabled-text",
   outline: "border border-line bg-white text-heading hover:bg-field",
-  dangerOutline: "border border-error/40 bg-white text-error hover:bg-[#fdecec]",
+  dangerOutline: "border border-error/40 bg-white text-error hover:bg-error-soft",
 };
 const sizes: Record<Size, string> = {
   lg: "h-12 px-5 text-base", // primary actions: 48px in the design
@@ -17,6 +18,7 @@ const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[13px] whitespace-nowrap", // dashboard actions
 };
 
+/** The app's button. Full width by default; `size="sm"` is used on the dashboard. */
 export function Button({
   variant = "primary",
   size = "lg",

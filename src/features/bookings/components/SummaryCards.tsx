@@ -49,7 +49,7 @@ export function SummaryCards({
           <RupeeIcon width={12} height={12} /> Earned from calls · {EARNED.month}
         </p>
         <p className="mt-1 text-xl font-semibold text-heading">{rupees(EARNED.amount)}</p>
-        <p className="text-[11px] text-[#1f9d55]">{EARNED.change}</p>
+        <p className="text-[11px] text-success">{EARNED.change}</p>
       </div>
     </div>
   );

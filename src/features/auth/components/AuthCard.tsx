@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** The white card every sign-in step sits in, with an optional footer (Google / Apple). */
 export function AuthCard({
   children,
   footer,
@@ -21,6 +22,7 @@ export function AuthCard({
   );
 }
 
+/** A step's title and subtitle. */
 export function AuthHeading({ title, subtitle }: { title: ReactNode; subtitle?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">

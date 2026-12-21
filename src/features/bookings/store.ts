@@ -18,7 +18,10 @@ export const INITIAL_BOOKINGS: BookingsState = {
   upcoming: UPCOMING,
 };
 
-/** The creator's bookings, kept in localStorage so accepting or cancelling survives a reload. */
+/**
+ * The creator's bookings, kept in localStorage so accepting or cancelling survives a reload.
+ * Returns [bookings, setBookings, loaded], like usePersistedState.
+ */
 export const useBookings = () => usePersistedState("bookings", INITIAL_BOOKINGS);
 
 /** The call later today that the lobby card and the pop-up are about, if there is one. */

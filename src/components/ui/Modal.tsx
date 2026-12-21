@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { CloseIcon } from "./Icons";
+import { useDialogFocus } from "./useDialogFocus";
 
-/** A centred dialog over a dimmed page. Escape and the backdrop close it. */
+/**
+ * A centred dialog over a dimmed page. Escape and the backdrop close it. Escape is handled on
+ * the dialog itself, so with a dialog open over a panel only the top one closes.
+ */
 export function Modal({
   title,
   subtitle,
@@ -22,14 +26,12 @@ export function Modal({
   showClose?: boolean;
 }) {
   const titleId = useId();
-  const panel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const panel = useDialogFocus<HTMLDivElement>();
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    onClose();
+  };
 
   return (
     <div
@@ -42,6 +44,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        onKeyDown={onKeyDown}
         className={`w-full ${width} rounded-2xl bg-white p-6 shadow-card outline-none`}
       >
         <div className="flex items-start justify-between gap-4">

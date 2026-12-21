@@ -9,6 +9,7 @@ import { TODAY } from "@/mocks/bookings";
 import { dayLabel, rupees, sameDay, type UpcomingCall } from "../model";
 import { Avatar, KindIcon } from "./CallMeta";
 
+/** The "Upcoming" list: date tiles, today's call with Join, and a ··· menu to cancel. */
 export function UpcomingList({
   calls,
   nextId,
@@ -70,7 +71,7 @@ export function UpcomingList({
               )}
               {isNext && phase === "soon" && (
                 <>
-                  <span className="rounded-full bg-[#e7f7ee] px-2 py-0.5 text-[11px] font-medium text-[#1f9d55]">
+                  <span className="rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-medium text-success">
                     Starts in 8 min
                   </span>
                   <Button size="sm" fullWidth={false} onClick={onJoin}>
@@ -80,7 +81,7 @@ export function UpcomingList({
               )}
               {isNext && phase === "live" && (
                 <>
-                  <span className="rounded-full bg-[#fdecec] px-2 py-0.5 text-[11px] font-medium text-error">
+                  <span className="rounded-full bg-error-soft px-2 py-0.5 text-[11px] font-medium text-error">
                     ● Live
                   </span>
                   <Button variant="danger" size="sm" fullWidth={false} onClick={onJoin}>
@@ -131,7 +132,7 @@ export function UpcomingList({
                         setMenu(null);
                         onCancel(call);
                       }}
-                      className="w-full rounded-md px-2 py-1.5 text-left text-[13px] text-error hover:bg-[#fdecec]"
+                      className="w-full rounded-md px-2 py-1.5 text-left text-[13px] text-error hover:bg-error-soft"
                     >
                       Cancel call
                     </button>
@@ -142,7 +143,7 @@ export function UpcomingList({
                         setMenu(null);
                         onCancelAll();
                       }}
-                      className="w-full rounded-md bg-error px-2 py-1.5 text-left text-[13px] font-medium text-white hover:bg-[#c81e1e]"
+                      className="w-full rounded-md bg-error px-2 py-1.5 text-left text-[13px] font-medium text-white hover:bg-error-hover"
                     >
                       Cancel all upcoming calls
                     </button>

@@ -89,7 +89,7 @@ function RuleSelect({
 /** C5 and its states (C25–C42): weekly hours, unavailable days and booking rules. */
 export function AvailabilityPage() {
   const router = useRouter();
-  const [bookings, setBookings] = useBookings();
+  const [bookings, setBookings, bookingsLoaded] = useBookings();
   // What was last saved lives in localStorage; edits stay in a draft until Save.
   const [saved, setSaved] = usePersistedState("availability", INITIAL);
   const [timeZone, setTimeZone] = usePersistedState("time-zone", TIME_ZONES[0]);
@@ -102,7 +102,7 @@ export function AvailabilityPage() {
     setDraft((d) => ({ ...d, unavailable: next }));
   const setRules = (next: Rules) => setDraft((d) => ({ ...d, rules: next }));
   /** A new creator hasn't saved yet: the defaults can be saved as they are. */
-  const firstTime = !bookings.setUp;
+  const firstTime = bookingsLoaded && !bookings.setUp;
   const [tab, setTab] = useState<Tab>("availability");
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -146,7 +146,7 @@ export function AvailabilityPage() {
         setDraft({});
         setSaving(false);
         if (firstTime) {
-          setBookings({ ...bookings, setUp: true });
+          setBookings((b) => ({ ...b, setUp: true }));
           setToast({
             text: "Availability saved! You're ready to take bookings.",
             action: { label: "View bookings", run: () => router.push("/bookings") },
